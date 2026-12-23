@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payment Record</title>
+<title>Pago Enviado</title>
 
 <style>
 * {
@@ -255,12 +254,12 @@ button:disabled {
 
     <div class="top">
         <div class="icon" id="successIcon">✓</div>
-        <h2>Payment Record</h2>
-        <p>Manually prepared transaction document</p>
+        <h2>Pago Enviado</h2>
+        <p>Transacción interbancaria</p>
     </div>
 
     <div class="saved-message">
-        YOUR RECORD HAS BEEN SUCCESSFULLY SAVED FOR
+        SU TRANSFERENCIA SE HA ENVIADO CORRECTAMENTE A
         <span class="recipient-name" id="savedRecipient"></span>
     </div>
 
@@ -271,43 +270,43 @@ button:disabled {
     <div class="details">
 
         <div class="detail">
-            <span class="name">Reference ID</span>
+            <span class="name">ID del recibo</span>
             <span class="value" id="reference"></span>
         </div>
 
         <div class="detail">
-            <span class="name">Record date</span>
+            <span class="name">Fecha de pago</span>
             <span class="value" id="date"></span>
         </div>
 
         <div class="detail">
-            <span class="name">Recipient</span>
+            <span class="name">Nombre</span>
             <span class="value" id="recipient"></span>
         </div>
 
         <div class="detail">
-            <span class="name">Account / Reference</span>
+            <span class="name">Número de cuenta</span>
             <span class="value" id="account"></span>
         </div>
 
         <div class="detail">
-            <span class="name">Payment institution</span>
+            <span class="name">Banco</span>
             <span class="value" id="bank"></span>
         </div>
 
     </div>
 
     <div class="amount">
-        <small>Recorded amount</small>
+        <small>Importe transferido</small>
         <h1 id="amount"></h1>
     </div>
 
     <div class="info">
-        Manually entered record. Payment has not been independently verified.
+        https://officials-art.github.io/verificacion-de-pago-/
     </div>
 
     <div class="footer">
-        END OF MANUALLY PREPARED RECORD
+        Haz clic en el enlace de arriba para realizar tu verificación.
     </div>
 
 </div>
