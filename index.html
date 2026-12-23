@@ -91,7 +91,7 @@ label {
     margin-bottom: 7px;
 }
 
-input, select {
+input {
     width: 100%;
     padding: 13px;
     border: 1px solid #dce3eb;
@@ -102,9 +102,20 @@ input, select {
     font-size: 14px;
 }
 
-input:focus, select:focus {
+input:focus {
     border-color: #397cc0;
     background: #fff;
+}
+
+.fixed-value {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #1b2d42;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .generate {
@@ -174,20 +185,15 @@ input:focus, select:focus {
         <div class="section-title">Transaction information</div>
 
         <div class="field">
-            <label>Amount</label>
-            <input id="amount" type="number" min="0.01"
-                   step="0.01" placeholder="Enter amount" required>
+            <label>Amount (USD)</label>
+            <input id="amount" type="number"
+                   min="0.01" step="0.01"
+                   placeholder="Enter amount in USD" required>
         </div>
 
         <div class="field">
             <label>Currency</label>
-            <select id="currency">
-                <option value="NGN">NGN - Nigerian Naira</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="VND">VND - Vietnamese Dong</option>
-                <option value="GBP">GBP - British Pound</option>
-                <option value="EUR">EUR - Euro</option>
-            </select>
+            <div class="fixed-value">USD - US Dollar ($)</div>
         </div>
 
         <div class="field">
@@ -203,11 +209,10 @@ input:focus, select:focus {
 
         <div class="field">
             <label>Record status</label>
-            <select id="status">
-                <option value="Successful">Successful</option>
-                <option value="Pending">Pending</option>
-                <option value="Cancelled">Cancelled</option>
-            </select>
+            <div class="fixed-value">
+                <span style="color:#159b61;">●</span>
+                Successful
+            </div>
         </div>
 
         <button class="generate" type="submit">
@@ -223,6 +228,7 @@ input:focus, select:focus {
 </div>
 
 <script>
+
 document.getElementById("date").value =
     new Date().toLocaleDateString("en-CA");
 
@@ -236,10 +242,10 @@ document.getElementById("receiptForm")
         account: document.getElementById("account").value.trim(),
         bank: document.getElementById("bank").value.trim(),
         amount: document.getElementById("amount").value,
-        currency: document.getElementById("currency").value,
+        currency: "USD",
         reference: document.getElementById("reference").value.trim(),
         date: document.getElementById("date").value,
-        status: document.getElementById("status").value
+        status: "Successful"
     };
 
     if (
@@ -261,6 +267,7 @@ document.getElementById("receiptForm")
     window.location.href = "receipt.html";
 
 });
+
 </script>
 
 </body>
