@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(145deg, #07172c, #102d4c);
+    color: #17283c;
+}
+
+.container {
+    width: 100%;
+    max-width: 540px;
+    margin: 25px auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 25px 20px;
+    box-shadow: 0 15px 45px #0005;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.symbol {
+    width: 55px;
+    height: 55px;
+    margin: auto auto 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: #e5efff;
+    color: #1758a5;
+    font-size: 27px;
+}
+
+.header h2 {
+    font-size: 23px;
+    color: #102b49;
+}
+
+.header p {
+    color: #8190a0;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.notice {
+    padding: 12px;
+    background: #fff6e7;
+    border: 1px solid #f0d9ae;
+    border-radius: 9px;
+    color: #79551b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #27649c;
+    margin: 23px 0 13px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #394b5f;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+    outline: none;
+    background: #f8fafc;
+    color: #1b2d42;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    border-color: #397cc0;
+    background: #fff;
+}
+
+.generate {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #145a9e, #247cc0);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.generate:active {
+    transform: scale(.98);
+}
+
+.footer {
+    text-align: center;
+    color: #8b98a6;
+    font-size: 11px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="symbol">▤</div>
+        <h2>Receipt Manager</h2>
+        <p>Manual invoice and payment record generator</p>
+    </div>
+
+    <div class="notice">
+        <strong>Important:</strong> This tool creates manually prepared
+        records. Generated documents are not bank-issued receipts
+        and do not independently verify payments.
+    </div>
+
+    <form id="receiptForm">
+
+        <div class="section-title">Recipient information</div>
+
+        <div class="field">
+            <label>Recipient's full name</label>
+            <input id="recipient" type="text"
+                   placeholder="Enter full name" required>
+        </div>
+
+        <div class="field">
+            <label>Account number / Reference</label>
+            <input id="account" type="text"
+                   placeholder="Enter account or reference" required>
+        </div>
+
+        <div class="field">
+            <label>Bank / Payment institution</label>
+            <input id="bank" type="text"
+                   placeholder="Enter institution name">
+        </div>
+
+        <div class="section-title">Transaction information</div>
+
+        <div class="field">
+            <label>Amount</label>
+            <input id="amount" type="number" min="0.01"
+                   step="0.01" placeholder="Enter amount" required>
+        </div>
+
+        <div class="field">
+            <label>Currency</label>
+            <select id="currency">
+                <option value="NGN">NGN - Nigerian Naira</option>
+                <option value="USD">USD - US Dollar</option>
+                <option value="VND">VND - Vietnamese Dong</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="EUR">EUR - Euro</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Reference ID</label>
+            <input id="reference" type="text"
+                   placeholder="Enter reference ID" required>
+        </div>
+
+        <div class="field">
+            <label>Record date</label>
+            <input id="date" type="date" required>
+        </div>
+
+        <div class="field">
+            <label>Record status</label>
+            <select id="status">
+                <option value="Successful">Successful</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <button class="generate" type="submit">
+            Generate Receipt →
+        </button>
+
+    </form>
+
+    <div class="footer">
+        Manual Records Manager · Personal document tool
+    </div>
+
+</div>
+
+<script>
+document.getElementById("date").value =
+    new Date().toLocaleDateString("en-CA");
+
+document.getElementById("receiptForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const data = {
+        recipient: document.getElementById("recipient").value.trim(),
+        account: document.getElementById("account").value.trim(),
+        bank: document.getElementById("bank").value.trim(),
+        amount: document.getElementById("amount").value,
+        currency: document.getElementById("currency").value,
+        reference: document.getElementById("reference").value.trim(),
+        date: document.getElementById("date").value,
+        status: document.getElementById("status").value
+    };
+
+    if (
+        !data.recipient ||
+        !data.account ||
+        !data.amount ||
+        !data.reference ||
+        !data.date
+    ) {
+        alert("Please complete all required fields.");
+        return;
+    }
+
+    localStorage.setItem(
+        "manualReceipt",
+        JSON.stringify(data)
+    );
+
+    window.location.href = "receipt.html";
+
+});
+</script>
+
+</body>
+</html>

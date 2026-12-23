@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Record</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px 14px;
+    font-family: Arial, sans-serif;
+    background: #edf2f7;
+    color: #26394e;
+}
+
+.receipt {
+    max-width: 520px;
+    margin: 15px auto;
+    padding: 25px 21px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px #17324b18;
+}
+
+.top {
+    text-align: center;
+    padding: 10px 0 20px;
+}
+
+.icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 15px;
+    display: grid;
+    place-items: center;
+    border: 4px solid #159b61;
+    border-radius: 50%;
+    color: #159b61;
+    font-size: 43px;
+    font-weight: bold;
+}
+
+.top h2 {
+    font-size: 23px;
+    color: #173d61;
+    margin-bottom: 8px;
+}
+
+.top p {
+    font-size: 12px;
+    color: #7d8a98;
+}
+
+.status {
+    text-align: center;
+    margin: 18px 0 22px;
+}
+
+.status span {
+    display: inline-block;
+    padding: 9px 23px;
+    border-radius: 30px;
+    background: #e7f7ef;
+    color: #12844f;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.warning {
+    padding: 12px;
+    background: #fff5e5;
+    color: #77551c;
+    border: 1px solid #ecd6ac;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.details {
+    border: 1px solid #e7ebef;
+    border-radius: 12px;
+    padding: 0 14px;
+}
+
+.detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 17px 0;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 13px;
+}
+
+.detail:last-child {
+    border-bottom: none;
+}
+
+.name {
+    color: #87929e;
+    flex: 1;
+}
+
+.value {
+    color: #24384c;
+    font-weight: 600;
+    text-align: right;
+    flex: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.amount {
+    margin-top: 20px;
+    padding: 20px 15px;
+    background: #eef5fb;
+    border-radius: 11px;
+    text-align: center;
+}
+
+.amount small {
+    color: #70869b;
+    font-size: 12px;
+}
+
+.amount h1 {
+    margin-top: 9px;
+    font-size: 28px;
+    color: #174d7c;
+    overflow-wrap: anywhere;
+}
+
+.info {
+    margin-top: 18px;
+    padding: 15px;
+    background: #f5f7f9;
+    border-radius: 10px;
+    color: #718090;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 10px;
+    color: #a0aab4;
+}
+
+.actions {
+    max-width: 520px;
+    margin: 18px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+button {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.print {
+    background: #173e61;
+    color: white;
+}
+
+.share {
+    background: #159b61;
+    color: white;
+}
+
+.back {
+    background: white;
+    color: #173e61;
+    border: 1px solid #dce5ed;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+@media print {
+
+    @page {
+        size: auto;
+        margin: 10mm;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .receipt {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        margin: 0 auto;
+        max-width: 100%;
+    }
+
+    .actions {
+        display: none;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="receipt" id="receipt">
+
+    <div class="top">
+
+        <div class="icon" id="successIcon">✓</div>
+
+        <h2 id="heading">Payment Record</h2>
+
+        <p>Manually prepared transaction document</p>
+
+    </div>
+
+    <div class="warning">
+        MANUALLY GENERATED DOCUMENT<br>
+        NOT AN OFFICIAL BANK RECEIPT OR BANK CONFIRMATION
+    </div>
+
+    <div class="status">
+        <span id="status">Successful</span>
+    </div>
+
+    <div class="details">
+
+        <div class="detail">
+            <span class="name">Reference ID</span>
+            <span class="value" id="reference"></span>
+        </div>
+
+        <div class="detail">
+            <span class="name">Record date</span>
+            <span class="value" id="date"></span>
+        </div>
+
+        <div class="detail">
+            <span class="name">Recipient</span>
+            <span class="value" id="recipient"></span>
+        </div>
+
+        <div class="detail">
+            <span class="name">Account / Reference</span>
+            <span class="value" id="account"></span>
+        </div>
+
+        <div class="detail">
+            <span class="name">Payment institution</span>
+            <span class="value" id="bank"></span>
+        </div>
+
+    </div>
+
+    <div class="amount">
+
+        <small>Recorded amount</small>
+
+        <h1 id="amount"></h1>
+
+    </div>
+
+    <div class="info">
+        This document contains manually entered information.
+        Its status is an administrative record and does not
+        independently confirm that funds were transferred.
+    </div>
+
+    <div class="footer">
+        END OF MANUALLY PREPARED RECORD
+    </div>
+
+</div>
+
+<div class="actions">
+
+    <button class="print" onclick="printReceipt()">
+        Print / Save as PDF
+    </button>
+
+    <button class="share" onclick="shareReceipt()">
+        Share Receipt ↗
+    </button>
+
+    <button class="back" onclick="goBack()">
+        Back to Entry Page
+    </button>
+
+</div>
+
+<script>
+
+const data = JSON.parse(
+    localStorage.getItem("manualReceipt") || "null"
+);
+
+if (!data) {
+
+    document.getElementById("receipt").innerHTML =
+        "<h2 style='text-align:center;padding:40px'>No record found. Please return to the entry page.</h2>";
+
+    document.querySelector(".actions").style.display = "none";
+
+} else {
+
+    function show(id, value) {
+        document.getElementById(id).textContent =
+            value || "Not provided";
+    }
+
+    show("recipient", data.recipient);
+    show("account", data.account);
+    show("bank", data.bank);
+    show("reference", data.reference);
+    show("status", data.status);
+
+    const date = new Date(data.date + "T00:00:00");
+
+    show("date", date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    }));
+
+    const amount = Number(data.amount);
+
+    show(
+        "amount",
+        data.currency + " " +
+        amount.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })
+    );
+
+    const icon = document.getElementById("successIcon");
+    const status = document.getElementById("status");
+
+    if (data.status === "Successful") {
+        icon.textContent = "✓";
+        icon.style.color = "#159b61";
+        icon.style.borderColor = "#159b61";
+        status.style.background = "#e7f7ef";
+        status.style.color = "#12844f";
+    } else if (data.status === "Pending") {
+        icon.textContent = "…";
+        icon.style.color = "#bd8424";
+        icon.style.borderColor = "#bd8424";
+        status.style.background = "#fff5e5";
+        status.style.color = "#94651c";
+    } else {
+        icon.textContent = "×";
+        icon.style.color = "#c34c4c";
+        icon.style.borderColor = "#c34c4c";
+        status.style.background = "#fceaea";
+        status.style.color = "#b43b3b";
+    }
+
+}
+
+function printReceipt() {
+    window.print();
+}
+
+async function shareReceipt() {
+
+    if (!data) return;
+
+    const shareText =
+`MANUALLY PREPARED PAYMENT RECORD
+
+Status: ${data.status}
+Reference ID: ${data.reference}
+Date: ${data.date}
+Recipient: ${data.recipient}
+Account: ${data.account}
+Institution: ${data.bank || "Not provided"}
+Amount: ${data.currency} ${Number(data.amount).toLocaleString()}
+
+This is a manually generated record, not a bank-issued confirmation.`;
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share({
+                title: "Payment Record",
+                text: shareText
+            });
+
+        } else if (navigator.clipboard) {
+
+            await navigator.clipboard.writeText(shareText);
+
+            alert("Receipt details copied. You can now paste and share them.");
+
+        } else {
+
+            prompt("Copy your receipt details:", shareText);
+
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+            alert("Sharing was unavailable. Please try again.");
+        }
+
+    }
+
+}
+
+function goBack() {
+    window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>
