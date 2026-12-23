@@ -22,14 +22,61 @@ body {
 }
 
 .receipt {
+    position: relative;
     width: 100%;
     max-width: 400px;
     margin: 10px auto;
-    padding: 17px 16px;
+    padding: 25px 16px;
     background: #fff;
-    border-radius: 13px;
+    border-radius: 0;
     box-shadow: 0 5px 20px #17324b12;
 }
+
+/* PROFESSIONAL ZIGZAG EDGES */
+
+.receipt::before,
+.receipt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 9px;
+    background-size: 18px 18px;
+    background-repeat: repeat-x;
+    z-index: 2;
+}
+
+.receipt::before {
+    top: 0;
+    background-image: linear-gradient(
+        135deg,
+        transparent 50%,
+        #ffffff 50%
+    ),
+    linear-gradient(
+        225deg,
+        transparent 50%,
+        #ffffff 50%
+    );
+    background-position: 0 0, 9px 0;
+}
+
+.receipt::after {
+    bottom: 0;
+    background-image: linear-gradient(
+        45deg,
+        transparent 50%,
+        #ffffff 50%
+    ),
+    linear-gradient(
+        315deg,
+        transparent 50%,
+        #ffffff 50%
+    );
+    background-position: 0 0, 9px 0;
+}
+
+/* RECEIPT CONTENT */
 
 .top {
     text-align: center;
