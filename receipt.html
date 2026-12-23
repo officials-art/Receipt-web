@@ -160,63 +160,32 @@ body {
 .actions {
     max-width: 520px;
     margin: 18px auto;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
 }
 
 button {
-    padding: 15px;
+    width: 100%;
+    padding: 16px;
     border: none;
-    border-radius: 10px;
-    font-size: 14px;
+    border-radius: 11px;
+    background: linear-gradient(120deg, #117d52, #19a76b);
+    color: white;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-}
-
-.print {
-    background: #173e61;
-    color: white;
-}
-
-.share {
-    background: #159b61;
-    color: white;
-}
-
-.back {
-    background: white;
-    color: #173e61;
-    border: 1px solid #dce5ed;
 }
 
 button:active {
     transform: scale(.98);
 }
 
+button:disabled {
+    opacity: .65;
+}
+
 @media print {
-
-    @page {
-        size: auto;
-        margin: 10mm;
-    }
-
-    body {
-        background: white;
-        padding: 0;
-    }
-
-    .receipt {
-        box-shadow: none;
-        border: 1px solid #ddd;
-        margin: 0 auto;
-        max-width: 100%;
-    }
-
     .actions {
         display: none;
     }
-
 }
 </style>
 </head>
@@ -226,13 +195,9 @@ button:active {
 <div class="receipt" id="receipt">
 
     <div class="top">
-
         <div class="icon" id="successIcon">✓</div>
-
         <h2 id="heading">Payment Record</h2>
-
         <p>Manually prepared transaction document</p>
-
     </div>
 
     <div class="warning">
@@ -274,11 +239,8 @@ button:active {
     </div>
 
     <div class="amount">
-
         <small>Recorded amount</small>
-
         <h1 id="amount"></h1>
-
     </div>
 
     <div class="info">
@@ -294,20 +256,12 @@ button:active {
 </div>
 
 <div class="actions">
-
-    <button class="print" onclick="printReceipt()">
-        Print / Save as PDF
+    <button id="saveButton" onclick="saveReceipt()">
+        ↓ Save Record as Image
     </button>
-
-    <button class="share" onclick="shareReceipt()">
-        Share Receipt ↗
-    </button>
-
-    <button class="back" onclick="goBack()">
-        Back to Entry Page
-    </button>
-
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
 
@@ -343,12 +297,10 @@ if (!data) {
         year: "numeric"
     }));
 
-    const amount = Number(data.amount);
-
     show(
         "amount",
         data.currency + " " +
-        amount.toLocaleString(undefined, {
+        Number(data.amount).toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         })
@@ -379,60 +331,69 @@ if (!data) {
 
 }
 
-function printReceipt() {
-    window.print();
-}
-
-async function shareReceipt() {
+async function saveReceipt() {
 
     if (!data) return;
 
-    const shareText =
-`MANUALLY PREPARED PAYMENT RECORD
+    const button = document.getElementById("saveButton");
 
-Status: ${data.status}
-Reference ID: ${data.reference}
-Date: ${data.date}
-Recipient: ${data.recipient}
-Account: ${data.account}
-Institution: ${data.bank || "Not provided"}
-Amount: ${data.currency} ${Number(data.amount).toLocaleString()}
+    if (typeof html2canvas === "undefined") {
+        alert("Image generator could not load. Please check your internet connection and try again.");
+        return;
+    }
 
-This is a manually generated record, not a bank-issued confirmation.`;
+    button.disabled = true;
+    button.textContent = "Preparing Image...";
 
     try {
 
-        if (navigator.share) {
+        const receipt = document.getElementById("receipt");
 
-            await navigator.share({
-                title: "Payment Record",
-                text: shareText
-            });
+        const canvas = await html2canvas(receipt, {
+            scale: 2,
+            backgroundColor: "#ffffff",
+            useCORS: true,
+            logging: false
+        });
 
-        } else if (navigator.clipboard) {
+        const blob = await new Promise(resolve =>
+            canvas.toBlob(resolve, "image/png")
+        );
 
-            await navigator.clipboard.writeText(shareText);
-
-            alert("Receipt details copied. You can now paste and share them.");
-
-        } else {
-
-            prompt("Copy your receipt details:", shareText);
-
+        if (!blob) {
+            throw new Error("Image creation failed.");
         }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Manual-Record-" +
+            String(data.reference).replace(/[^a-zA-Z0-9_-]/g, "_") +
+            ".png";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+        button.textContent = "✓ Image Saved";
+
+        setTimeout(() => {
+            button.textContent = "↓ Save Record as Image";
+            button.disabled = false;
+        }, 2000);
 
     } catch (error) {
 
-        if (error.name !== "AbortError") {
-            alert("Sharing was unavailable. Please try again.");
-        }
+        alert("Unable to save image. Please try again.");
+
+        button.textContent = "↓ Save Record as Image";
+        button.disabled = false;
 
     }
 
-}
-
-function goBack() {
-    window.location.href = "index.html";
 }
 
 </script>
